@@ -42,6 +42,9 @@ contract MultiSigBatchBaseTests is Test {
     /* ============ _proposeBatch ============ */
 
     function test_proposeBatch_dryRun_skipsSignatureAndPost() external {
+        // NOTE: Only `--broadcast` enables the POST. `SAFE_BROADCAST` must not enable it.
+        vm.setEnv("SAFE_BROADCAST", "true");
+
         harness.addToBatch(target, "");
 
         // NOTE: No wallet is loaded for `owner` and `--ffi` is off, so a signature or a POST reverts.

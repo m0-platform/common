@@ -83,6 +83,9 @@ contract TimelockBatchBaseTests is Test {
     }
 
     function test_proposeScheduleBatch_dryRun_skipsSignatureAndPost() external {
+        // NOTE: Only `--broadcast` enables the POST. `SAFE_BROADCAST` must not enable it.
+        vm.setEnv("SAFE_BROADCAST", "true");
+
         (address[] memory targets, , bytes[] memory payloads) = _updateDelayBatch(2 days);
 
         _harness.addToBatch(targets[0], payloads[0]);

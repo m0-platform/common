@@ -42,6 +42,6 @@ contract TimelockBatchBaseHarness is SafeTimelockBatchBase {
     }
 
     function _isBroadcast() internal view override returns (bool) {
-        return broadcast;
+        return broadcast || super._isBroadcast();
     }
 }
