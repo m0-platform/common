@@ -23,6 +23,7 @@ contract TimelockBatchBaseTests is Test {
 
     TimelockBatchBaseHarness internal _harness;
     TimelockController internal _timelock;
+    MockSafe internal _safe;
 
     function setUp() external {
         _harness = new TimelockBatchBaseHarness();
@@ -33,6 +34,9 @@ contract TimelockBatchBaseTests is Test {
         executors[0] = address(0); // open execution
 
         _timelock = new TimelockController(_MIN_DELAY, proposers, executors, address(0));
+
+        // NOTE: The propose path does not read the Safe owners.
+        _safe = new MockSafe(new address[](0));
     }
 
     function test_executeTimelockBatch() external {
@@ -91,7 +95,7 @@ contract TimelockBatchBaseTests is Test {
         _harness.addToBatch(targets[0], payloads[0]);
 
         // NOTE: No wallet is loaded for the sender and `--ffi` is off, so a signature or a POST reverts.
-        _harness.proposeScheduleBatch(address(_newSafe()), address(_timelock), address(this), _PREDECESSOR, _SALT, 0);
+        _harness.proposeScheduleBatch(address(_safe), address(_timelock), address(this), _PREDECESSOR, _SALT, 0);
     }
 
     function test_proposeScheduleBatch_broadcast_signsAndPosts() external {
@@ -106,18 +110,9 @@ contract TimelockBatchBaseTests is Test {
         _harness.addToBatch(targets[0], payloads[0]);
         _harness.setBroadcast(true);
 
-        MockSafe safe_ = _newSafe();
-
         // NOTE: The signature succeeds with the loaded wallet. The POST is the only `vm.ffi` call, and `--ffi` is off.
         vm.expectRevert(bytes(_FFI_DISABLED));
-        _harness.proposeScheduleBatch(address(safe_), address(_timelock), signer_, _PREDECESSOR, _SALT, 0);
-    }
-
-    function _newSafe() internal returns (MockSafe) {
-        address[] memory owners_ = new address[](1);
-        owners_[0] = address(this);
-
-        return new MockSafe(owners_);
+        _harness.proposeScheduleBatch(address(_safe), address(_timelock), signer_, _PREDECESSOR, _SALT, 0);
     }
 
     function _updateDelayBatch(
