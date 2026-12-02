@@ -94,12 +94,12 @@ contract TimelockBatchBaseTests is Test {
 
         _harness.addToBatch(targets[0], payloads[0]);
 
-        // NOTE: No wallet is loaded for the sender and `--ffi` is off, so a signature or a POST reverts.
+        // NOTE: The sender has no loaded wallet and `--ffi` is off. Thus, a signature or a POST reverts.
         _harness.proposeScheduleBatch(address(_safe), address(_timelock), address(this), _PREDECESSOR, _SALT, 0);
     }
 
     function test_proposeScheduleBatch_broadcast_signsAndPosts() external {
-        // NOTE: The Safe transaction service URL is resolved per chain.
+        // NOTE: The Safe library finds the transaction service URL from the chain ID.
         vm.chainId(1);
 
         (address signer_, uint256 key_) = makeAddrAndKey("signer");

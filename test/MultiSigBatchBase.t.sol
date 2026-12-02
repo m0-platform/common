@@ -47,7 +47,7 @@ contract MultiSigBatchBaseTests is Test {
 
         harness.addToBatch(target, "");
 
-        // NOTE: No wallet is loaded for `owner` and `--ffi` is off, so a signature or a POST reverts.
+        // NOTE: `owner` has no loaded wallet and `--ffi` is off. Thus, a signature or a POST reverts.
         harness.proposeBatch(address(safe), owner, 0);
     }
 
