@@ -7,6 +7,9 @@ import { MockSafe } from "./utils/MockSafe.sol";
 import { MultiSigBatchBaseHarness } from "./utils/MultiSigBatchBaseHarness.sol";
 
 contract MultiSigBatchBaseTests is Test {
+    string internal constant _FFI_DISABLED =
+        "vm.ffi: FFI is disabled; add the `--ffi` flag to allow tests to call external commands";
+
     MultiSigBatchBaseHarness public harness;
     MockSafe public safe;
 
@@ -34,5 +37,26 @@ contract MultiSigBatchBaseTests is Test {
 
         assertEq(safe.nonce(), 0);
         assertEq(owner.balance, 0);
+    }
+
+    /* ============ _proposeBatch ============ */
+
+    function test_proposeBatch_dryRun_skipsSignatureAndPost() external {
+        harness.addToBatch(target, "");
+
+        // NOTE: No wallet is loaded for `owner` and `--ffi` is off, so a signature or a POST reverts.
+        harness.proposeBatch(address(safe), owner, 0);
+    }
+
+    function test_proposeBatch_broadcast_signsAndPosts() external {
+        (address signer_, uint256 key_) = makeAddrAndKey("signer");
+        vm.rememberKey(key_);
+
+        harness.addToBatch(target, "");
+        harness.setBroadcast(true);
+
+        // NOTE: The signature succeeds with the loaded wallet. The POST is the only `vm.ffi` call, and `--ffi` is off.
+        vm.expectRevert(bytes(_FFI_DISABLED));
+        harness.proposeBatch(address(safe), signer_, 0);
     }
 }

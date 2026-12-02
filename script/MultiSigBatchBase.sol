@@ -9,6 +9,7 @@ import { Safe } from "../lib/safe-utils/src/Safe.sol";
 
 import { console } from "../lib/forge-std/src/console.sol";
 import { Script } from "../lib/forge-std/src/Script.sol";
+import { VmSafe } from "../lib/forge-std/src/Vm.sol";
 
 abstract contract MultiSigBatchBase is Script {
     using Safe for *;
@@ -64,13 +65,32 @@ abstract contract MultiSigBatchBase is Script {
         require(success_, "Simulation failed");
     }
 
+    /// @dev    Returns true if the script runs with `--broadcast`.
+    function _isBroadcast() internal view virtual returns (bool) {
+        return vm.isContext(VmSafe.ForgeContext.ScriptBroadcast);
+    }
+
     /// @dev    Signs and proposes the batch at `nonce_` through the initialized Safe client.
+    ///         Without `--broadcast`, logs the batch and returns before the signature and the POST.
     /// @param  sender_ The owner signing the proposal.
     /// @param  nonce_  The Safe nonce to propose at.
     function _propose(address sender_, uint256 nonce_) private {
         console.log("[nonce] proposing at nonce", nonce_);
 
         (address to_, bytes memory data_) = _safeMultiSig.getProposeTransactionsTargetAndData(_targets, _data);
+
+        if (!_isBroadcast()) {
+            bytes32 safeTxHash_ = _safeMultiSig.getSafeTxHash(to_, 0, data_, Enum.Operation.DelegateCall, nonce_);
+
+            console.log("[dry-run] Safe tx hash %s", vm.toString(safeTxHash_));
+
+            for (uint256 i; i < _targets.length; ++i) {
+                console.log("[dry-run] target %s calldata %s", _targets[i], vm.toString(_data[i]));
+            }
+
+            console.log("[dry-run] no --broadcast: skip the signature and the Safe API call");
+            return;
+        }
 
         // NOTE: Batches are executed via DelegateCall to preserve `msg.sender` across the sub-calls, and the signed
         //       operation must match the proposed one.
