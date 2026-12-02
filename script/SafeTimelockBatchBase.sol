@@ -2,6 +2,7 @@
 pragma solidity >=0.8.20 <0.9.0;
 
 import { SafeNonce } from "./SafeNonce.sol";
+import { ScriptMode } from "./ScriptMode.sol";
 import { TimelockBatchBase } from "./TimelockBatchBase.sol";
 
 import { Enum } from "../lib/safe-utils/lib/safe-smart-account/contracts/common/Enum.sol";
@@ -10,7 +11,7 @@ import { TimelockController } from "../lib/openzeppelin-contracts-upgradeable/li
 
 import { console } from "../lib/forge-std/src/console.sol";
 
-abstract contract SafeTimelockBatchBase is TimelockBatchBase {
+abstract contract SafeTimelockBatchBase is TimelockBatchBase, ScriptMode {
     using Safe for *;
 
     Safe.Client internal _safeMultiSig;
@@ -89,12 +90,22 @@ abstract contract SafeTimelockBatchBase is TimelockBatchBase {
     }
 
     /// @dev    Signs and proposes a call to the timelock at `nonce_` through the initialized Safe client.
+    ///         Without `--broadcast`, logs the call and returns before the signature and the POST.
     /// @param  timelock_ The address of the timelock.
     /// @param  data_     The call data for the timelock.
     /// @param  sender_   The sender's address.
     /// @param  nonce_    The Safe nonce to propose at.
     function _proposeToTimelock(address timelock_, bytes memory data_, address sender_, uint256 nonce_) private {
         console.log("[nonce] proposing at nonce", nonce_);
+
+        if (!_isBroadcast()) {
+            bytes32 safeTxHash_ = _safeMultiSig.getSafeTxHash(timelock_, 0, data_, Enum.Operation.Call, nonce_);
+
+            console.log("[dry-run] Safe tx hash %s", vm.toString(safeTxHash_));
+            console.log("[dry-run] target %s calldata %s", timelock_, vm.toString(data_));
+            console.log("[dry-run] no --broadcast: skip the signature and the Safe API call");
+            return;
+        }
 
         bytes memory signature_ = _safeMultiSig.sign(timelock_, data_, Enum.Operation.Call, sender_, nonce_, "");
 
