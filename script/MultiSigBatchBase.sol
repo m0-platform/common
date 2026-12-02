@@ -2,16 +2,15 @@
 pragma solidity >=0.8.20 <0.9.0;
 
 import { SafeNonce } from "./SafeNonce.sol";
+import { ScriptMode } from "./ScriptMode.sol";
 
 import { Enum } from "../lib/safe-utils/lib/safe-smart-account/contracts/common/Enum.sol";
 import { OwnerManager } from "../lib/safe-utils/lib/safe-smart-account/contracts/base/OwnerManager.sol";
 import { Safe } from "../lib/safe-utils/src/Safe.sol";
 
 import { console } from "../lib/forge-std/src/console.sol";
-import { Script } from "../lib/forge-std/src/Script.sol";
-import { VmSafe } from "../lib/forge-std/src/Vm.sol";
 
-abstract contract MultiSigBatchBase is Script {
+abstract contract MultiSigBatchBase is ScriptMode {
     using Safe for *;
 
     Safe.Client internal _safeMultiSig;
@@ -63,11 +62,6 @@ abstract contract MultiSigBatchBase is Script {
         require(vm.revertToStateAndDelete(snapshot_), "State restore failed");
 
         require(success_, "Simulation failed");
-    }
-
-    /// @dev    Returns true if the script runs with `--broadcast`.
-    function _isBroadcast() internal view virtual returns (bool) {
-        return vm.isContext(VmSafe.ForgeContext.ScriptBroadcast);
     }
 
     /// @dev    Signs and proposes the batch at `nonce_` through the initialized Safe client.

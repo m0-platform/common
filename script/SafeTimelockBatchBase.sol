@@ -2,6 +2,7 @@
 pragma solidity >=0.8.20 <0.9.0;
 
 import { SafeNonce } from "./SafeNonce.sol";
+import { ScriptMode } from "./ScriptMode.sol";
 import { TimelockBatchBase } from "./TimelockBatchBase.sol";
 
 import { Enum } from "../lib/safe-utils/lib/safe-smart-account/contracts/common/Enum.sol";
@@ -9,9 +10,8 @@ import { Safe } from "../lib/safe-utils/src/Safe.sol";
 import { TimelockController } from "../lib/openzeppelin-contracts-upgradeable/lib/openzeppelin-contracts/contracts/governance/TimelockController.sol";
 
 import { console } from "../lib/forge-std/src/console.sol";
-import { VmSafe } from "../lib/forge-std/src/Vm.sol";
 
-abstract contract SafeTimelockBatchBase is TimelockBatchBase {
+abstract contract SafeTimelockBatchBase is TimelockBatchBase, ScriptMode {
     using Safe for *;
 
     Safe.Client internal _safeMultiSig;
@@ -87,11 +87,6 @@ abstract contract SafeTimelockBatchBase is TimelockBatchBase {
 
         _safeMultiSig.initialize(safe_);
         _proposeToTimelock(timelock_, data_, sender_, nonce_);
-    }
-
-    /// @dev    Returns true if the script runs with `--broadcast`.
-    function _isBroadcast() internal view virtual returns (bool) {
-        return vm.isContext(VmSafe.ForgeContext.ScriptBroadcast);
     }
 
     /// @dev    Signs and proposes a call to the timelock at `nonce_` through the initialized Safe client.
