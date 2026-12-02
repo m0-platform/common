@@ -9,8 +9,9 @@ import { OwnerManager } from "../lib/safe-utils/lib/safe-smart-account/contracts
 import { Safe } from "../lib/safe-utils/src/Safe.sol";
 
 import { console } from "../lib/forge-std/src/console.sol";
+import { Script } from "../lib/forge-std/src/Script.sol";
 
-abstract contract MultiSigBatchBase is ScriptMode {
+abstract contract MultiSigBatchBase is Script, ScriptMode {
     using Safe for *;
 
     Safe.Client internal _safeMultiSig;
