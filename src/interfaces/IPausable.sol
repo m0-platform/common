@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: GPL-3.0
+
+pragma solidity >=0.8.20 <0.9.0;
+
+/**
+ * @title Pausable interface.
+ * @author M0 Labs
+ */
+interface IPausable {
+    /* ============ Errors ============ */
+
+    /// @notice Emitted if no pauser is set.
+    error ZeroPauser();
+
+    /* ============ Interactive Functions ============ */
+
+    /**
+     * @notice Pauses the contract.
+     * @dev    Can only be called by an account with the PAUSER_ROLE.
+     * @dev    When paused, wrap/unwrap and transfer of tokens should be disabled.
+     *         Approval should still be enabled to allow users to change their allowances.
+     */
+    function pause() external;
+
+    /**
+     * @notice Unpauses the contract.
+     * @dev    Can only be called by an account with the PAUSER_ROLE.
+     */
+    function unpause() external;
+
+    /* ============ View/Pure Functions ============ */
+
+    /// @notice The role that can pause/unpause the contract.
+    function PAUSER_ROLE() external view returns (bytes32);
+}
