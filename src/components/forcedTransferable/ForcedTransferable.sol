@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: GPL-3.0
+// SPDX-License-Identifier: BUSL-1.1
 
 pragma solidity >=0.8.20 <0.9.0;
 
-import { AccessControlUpgradeable } from "../lib/openzeppelin-contracts-upgradeable/contracts/access/AccessControlUpgradeable.sol";
+import { AccessControlUpgradeable } from "../../../lib/openzeppelin-contracts-upgradeable/contracts/access/AccessControlUpgradeable.sol";
 
-import { IForcedTransferable } from "./interfaces/IForcedTransferable.sol";
+import { IForcedTransferable } from "./IForcedTransferable.sol";
 
 /**
  * @title  ForcedTransferable

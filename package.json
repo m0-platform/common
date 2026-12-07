@@ -4,7 +4,7 @@
   "description": "Common M^0 contracts",
   "main": "index.js",
   "author": "M^0 Labs <contact@m0.xyz>",
-  "license": "GPL-3.0",
+  "license": "(GPL-3.0 AND BUSL-1.1)",
   "scripts": {
     "coverage": "forge coverage --report lcov && lcov --extract lcov.info -o lcov.info 'src/*' --ignore-errors inconsistent && genhtml lcov.info -o coverage",
     "doc": "forge doc --serve --port 4000",

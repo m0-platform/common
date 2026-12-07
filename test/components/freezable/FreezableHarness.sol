@@ -2,10 +2,9 @@
 
 pragma solidity >=0.8.20 <0.9.0;
 
-import { Freezable } from "../../src/Freezable.sol";
+import { Freezable } from "../../../src/components/freezable/Freezable.sol";
 
 contract FreezableHarness is Freezable {
-    /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() {
         _disableInitializers();
     }

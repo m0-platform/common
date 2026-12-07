@@ -2,14 +2,14 @@
 
 pragma solidity >=0.8.20 <0.9.0;
 
-import { IAccessControl } from "../lib/openzeppelin-contracts/contracts/access/IAccessControl.sol";
+import { IAccessControl } from "../../../lib/openzeppelin-contracts/contracts/access/IAccessControl.sol";
 
-import { IPausable } from "../src/interfaces/IPausable.sol";
+import { IPausable } from "../../../src/components/pausable/IPausable.sol";
 
-import { Proxy } from "../src/Proxy.sol";
+import { Proxy } from "../../../src/Proxy.sol";
 
-import { PausableHarness } from "./utils/PausableHarness.sol";
-import { TestUtils } from "./utils/TestUtils.t.sol";
+import { PausableHarness } from "./PausableHarness.sol";
+import { TestUtils } from "../../utils/TestUtils.t.sol";
 
 contract PausableUnitTests is TestUtils {
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");

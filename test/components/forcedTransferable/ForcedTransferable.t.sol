@@ -2,15 +2,15 @@
 
 pragma solidity >=0.8.20 <0.9.0;
 
-import { IAccessControl } from "../lib/openzeppelin-contracts/contracts/access/IAccessControl.sol";
+import { IAccessControl } from "../../../lib/openzeppelin-contracts/contracts/access/IAccessControl.sol";
 
-import { IArrayErrors } from "../src/interfaces/IArrayErrors.sol";
-import { IForcedTransferable } from "../src/interfaces/IForcedTransferable.sol";
+import { IArrayErrors } from "../../../src/components/IArrayErrors.sol";
+import { IForcedTransferable } from "../../../src/components/forcedTransferable/IForcedTransferable.sol";
 
-import { Proxy } from "../src/Proxy.sol";
+import { Proxy } from "../../../src/Proxy.sol";
 
-import { ForcedTransferableHarness } from "./utils/ForcedTransferableHarness.sol";
-import { TestUtils } from "./utils/TestUtils.t.sol";
+import { ForcedTransferableHarness } from "./ForcedTransferableHarness.sol";
+import { TestUtils } from "../../utils/TestUtils.t.sol";
 
 contract ForcedTransferableUnitTests is TestUtils {
     bytes32 public constant FORCED_TRANSFER_MANAGER_ROLE = keccak256("FORCED_TRANSFER_MANAGER_ROLE");

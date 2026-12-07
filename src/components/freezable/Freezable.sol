@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: GPL-3.0
+// SPDX-License-Identifier: BUSL-1.1
 
 pragma solidity >=0.8.20 <0.9.0;
 
-import { AccessControlUpgradeable } from "../lib/openzeppelin-contracts-upgradeable/contracts/access/AccessControlUpgradeable.sol";
+import { AccessControlUpgradeable } from "../../../lib/openzeppelin-contracts-upgradeable/contracts/access/AccessControlUpgradeable.sol";
 
-import { IFreezable } from "./interfaces/IFreezable.sol";
+import { IFreezable } from "./IFreezable.sol";
 
 abstract contract FreezableStorageLayout {
     /// @custom:storage-location erc7201:M0.storage.Freezable

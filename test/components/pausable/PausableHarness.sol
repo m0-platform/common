@@ -2,10 +2,9 @@
 
 pragma solidity >=0.8.20 <0.9.0;
 
-import { Pausable } from "../../src/Pausable.sol";
+import { Pausable } from "../../../src/components/pausable/Pausable.sol";
 
 contract PausableHarness is Pausable {
-    /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() {
         _disableInitializers();
     }

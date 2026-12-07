@@ -2,14 +2,14 @@
 
 pragma solidity >=0.8.20 <0.9.0;
 
-import { IAccessControl } from "../lib/openzeppelin-contracts/contracts/access/IAccessControl.sol";
+import { IAccessControl } from "../../../lib/openzeppelin-contracts/contracts/access/IAccessControl.sol";
 
-import { IFreezable } from "../src/interfaces/IFreezable.sol";
+import { IFreezable } from "../../../src/components/freezable/IFreezable.sol";
 
-import { Proxy } from "../src/Proxy.sol";
+import { Proxy } from "../../../src/Proxy.sol";
 
-import { FreezableHarness } from "./utils/FreezableHarness.sol";
-import { TestUtils } from "./utils/TestUtils.t.sol";
+import { FreezableHarness } from "./FreezableHarness.sol";
+import { TestUtils } from "../../utils/TestUtils.t.sol";
 
 contract FreezableUnitTests is TestUtils {
     bytes32 public constant FREEZE_MANAGER_ROLE = keccak256("FREEZE_MANAGER_ROLE");
