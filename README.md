@@ -99,3 +99,7 @@ yarn doc
 ```
 
 The command will generate the documentation in the `docs` folder and spinup a local server on port `4000` to view the documentation.
+
+## Licensing
+
+common is GPL-3.0. Files under `src/components/` are BUSL-1.1, see `src/components/LICENSE` and their SPDX headers.
