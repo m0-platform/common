@@ -2,6 +2,7 @@
 pragma solidity >=0.8.20 <0.9.0;
 
 import { SafeNonce } from "./SafeNonce.sol";
+import { ScriptMode } from "./ScriptMode.sol";
 
 import { Enum } from "../lib/safe-utils/lib/safe-smart-account/contracts/common/Enum.sol";
 import { OwnerManager } from "../lib/safe-utils/lib/safe-smart-account/contracts/base/OwnerManager.sol";
@@ -10,7 +11,7 @@ import { Safe } from "../lib/safe-utils/src/Safe.sol";
 import { console } from "../lib/forge-std/src/console.sol";
 import { Script } from "../lib/forge-std/src/Script.sol";
 
-abstract contract MultiSigBatchBase is Script {
+abstract contract MultiSigBatchBase is Script, ScriptMode {
     using Safe for *;
 
     Safe.Client internal _safeMultiSig;
@@ -65,12 +66,26 @@ abstract contract MultiSigBatchBase is Script {
     }
 
     /// @dev    Signs and proposes the batch at `nonce_` through the initialized Safe client.
+    ///         Without `--broadcast`, logs the batch and returns before the signature and the POST.
     /// @param  sender_ The owner signing the proposal.
     /// @param  nonce_  The Safe nonce to propose at.
     function _propose(address sender_, uint256 nonce_) private {
         console.log("[nonce] proposing at nonce", nonce_);
 
         (address to_, bytes memory data_) = _safeMultiSig.getProposeTransactionsTargetAndData(_targets, _data);
+
+        if (!_isBroadcast()) {
+            bytes32 safeTxHash_ = _safeMultiSig.getSafeTxHash(to_, 0, data_, Enum.Operation.DelegateCall, nonce_);
+
+            console.log("[dry-run] Safe tx hash %s", vm.toString(safeTxHash_));
+
+            for (uint256 i; i < _targets.length; ++i) {
+                console.log("[dry-run] target %s calldata %s", _targets[i], vm.toString(_data[i]));
+            }
+
+            console.log("[dry-run] no --broadcast: skip the signature and the Safe API call");
+            return;
+        }
 
         // NOTE: Batches are executed via DelegateCall to preserve `msg.sender` across the sub-calls, and the signed
         //       operation must match the proposed one.

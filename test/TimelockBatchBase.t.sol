@@ -9,6 +9,7 @@ import { TimelockController } from "../lib/openzeppelin-contracts-upgradeable/li
 import { TimelockBatchBase } from "../script/TimelockBatchBase.sol";
 import { SafeTimelockBatchBase } from "../script/SafeTimelockBatchBase.sol";
 
+import { MockSafe } from "./utils/MockSafe.sol";
 import { TimelockBatchBaseHarness } from "./utils/TimelockBatchBaseHarness.sol";
 
 contract TimelockBatchBaseTests is Test {
@@ -17,8 +18,12 @@ contract TimelockBatchBaseTests is Test {
     bytes32 internal constant _PREDECESSOR = bytes32(0);
     bytes32 internal constant _SALT = bytes32(uint256(1));
 
+    string internal constant _FFI_DISABLED =
+        "vm.ffi: FFI is disabled; add the `--ffi` flag to allow tests to call external commands";
+
     TimelockBatchBaseHarness internal _harness;
     TimelockController internal _timelock;
+    MockSafe internal _safe;
 
     function setUp() external {
         _harness = new TimelockBatchBaseHarness();
@@ -29,6 +34,9 @@ contract TimelockBatchBaseTests is Test {
         executors[0] = address(0); // open execution
 
         _timelock = new TimelockController(_MIN_DELAY, proposers, executors, address(0));
+
+        // NOTE: The propose path does not read the Safe owners.
+        _safe = new MockSafe(new address[](0));
     }
 
     function test_executeTimelockBatch() external {
@@ -76,6 +84,35 @@ contract TimelockBatchBaseTests is Test {
         _harness.simulateBatch(address(_timelock));
 
         assertEq(_timelock.getMinDelay(), _MIN_DELAY);
+    }
+
+    function test_proposeScheduleBatch_dryRun_skipsSignatureAndPost() external {
+        // NOTE: Only `--broadcast` enables the POST. `SAFE_BROADCAST` must not enable it.
+        vm.setEnv("SAFE_BROADCAST", "true");
+
+        (address[] memory targets, , bytes[] memory payloads) = _updateDelayBatch(2 days);
+
+        _harness.addToBatch(targets[0], payloads[0]);
+
+        // NOTE: The sender has no loaded wallet and `--ffi` is off. Thus, a signature or a POST reverts.
+        _harness.proposeScheduleBatch(address(_safe), address(_timelock), address(this), _PREDECESSOR, _SALT, 0);
+    }
+
+    function test_proposeScheduleBatch_broadcast_signsAndPosts() external {
+        // NOTE: The Safe library finds the transaction service URL from the chain ID.
+        vm.chainId(1);
+
+        (address signer_, uint256 key_) = makeAddrAndKey("signer");
+        vm.rememberKey(key_);
+
+        (address[] memory targets, , bytes[] memory payloads) = _updateDelayBatch(2 days);
+
+        _harness.addToBatch(targets[0], payloads[0]);
+        _harness.setBroadcast(true);
+
+        // NOTE: The signature succeeds with the loaded wallet. The POST is the only `vm.ffi` call, and `--ffi` is off.
+        vm.expectRevert(bytes(_FFI_DISABLED));
+        _harness.proposeScheduleBatch(address(_safe), address(_timelock), signer_, _PREDECESSOR, _SALT, 0);
     }
 
     function _updateDelayBatch(
